@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>校园二手 · 首页</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family: system-ui, 'Segoe UI', sans-serif; background:#f5f7f2; }
+        
+        /* 头部导航 */
+        .header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .logo { font-size: 22px; font-weight: bold; color: #5f8b4c; }
+        .search-bar { display: flex; gap: 8px; }
+        .search-bar input { padding: 8px 16px; border: 1px solid #d4dec5; border-radius: 40px; outline: none; width: 220px; }
+        .search-bar button { padding: 8px 18px; background: #5f8b4c; color: white; border: none; border-radius: 40px; cursor: pointer; }
+        .nav-links a, .nav-links .dropdown { margin-left: 16px; text-decoration: none; color: #3c5e34; font-weight: 500; }
+        .user-dropdown { position: relative; display: inline-block; }
+        .dropdown-content { display: none; position: absolute; right: 0; background: white; min-width: 130px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-radius: 16px; z-index: 10; }
+        .user-dropdown:hover .dropdown-content { display: block; }
+        .dropdown-content a { display: block; padding: 10px 16px; color: #333; text-decoration: none; }
+        
+        /* 分类导航 */
+        .categories {
+            max-width: 1200px;
+            margin: 20px auto 30px;
+            padding: 0 20px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .category-btn {
+            padding: 6px 20px;
+            background: white;
+            border: 1px solid #d4dec5;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .category-btn.active, .category-btn:hover {
+            background: #5f8b4c;
+            color: white;
+            border-color: #5f8b4c;
+        }
+        
+        /* 商品区域 */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 24px;
+        }
+        .product-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+        }
+        .product-img {
+            height: 180px;
+            background: #f0f2ec;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .product-img img { width: 100%; height: 100%; object-fit: cover; }
+        .product-info { padding: 14px; }
+        .product-title { font-weight: 600; margin-bottom: 6px; font-size: 16px; }
+        .product-price { color: #e67e22; font-size: 18px; font-weight: bold; margin: 8px 0; }
+        .product-meta {
+            font-size: 12px;
+            color: #888;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .seller-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+        
+        /* 分页 */
+        .pagination {
+            margin-top: 32px;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+        .pagination button {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+        .pagination button.active {
+            background: #5f8b4c;
+            color: white;
+            border-color: #5f8b4c;
+        }
+        
+        /* 发布模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 28px;
+            padding: 28px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            font-size: 15px;
+            border: 1px solid #e2e6da;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .modal-content h3 { font-size: 22px; margin-bottom: 20px; font-weight: 600; color: #2d4a29; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { font-size: 14px; font-weight: 500; color: #3c5e34; display: block; margin-bottom: 6px; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px 16px;
+            border: 1px solid #d4dec5;
+            border-radius: 40px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+        .upload-btn {
+            background: #e3efda;
+            padding: 8px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 14px;
+            display: inline-block;
+            color: #2d4a29;
+        }
+        .image-preview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .image-preview img { width: 80px; height: 80px; object-fit: cover; border-radius: 12px; border: 1px solid #ddd; }
+        .btn-primary { background: #5f8b4c; color: white; border: none; padding: 10px; border-radius: 40px; width: 100%; cursor: pointer; font-size: 15px; margin-top: 8px; }
+        .btn-secondary { background: #f0f2ef; color: #3c5e34; border: 1px solid #d4dec5; padding: 10px; border-radius: 40px; width: 100%; cursor: pointer; font-size: 15px; margin-top: 8px; }
+    </style>
+</head>
+<body>
+
+<!-- 头部导航 -->
+<div class="header">
+    <div class="header-content">
+        <div class="logo">🏫 校园二手交易网站</div>
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="搜索二手物品...">
+            <button id="searchBtn">搜索</button>
+        </div>
+        <div class="nav-links">
+            <a href="/user">首页</a>
+            <a href="/user/my-products.html">我的闲置</a>
+            <a href="/user/orders.html">我的交易</a>
+            <a href="/user/my-favorites.html">收藏</a>
+            <a href="#" id="publishBtn">+ 发布闲置</a>
+            <div class="user-dropdown">
+                <span id="userNickname">👤 用户</span>
+                <div class="dropdown-content">
+                    <a href="/user/profile.html">个人信息</a>
+                    <a href="/user/address.html">地址管理</a>
+                    <a href="#" id="logoutBtn">退出登录</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 分类导航 -->
+<div class="categories" id="categories">
+    <button class="category-btn active" data-id="">全部</button>
+    <button class="category-btn" data-id="1">数码科技</button>
+    <button class="category-btn" data-id="2">生活用品</button>
+    <button class="category-btn" data-id="3">运动相关</button>
+    <button class="category-btn" data-id="4">图书笔记</button>
+    <button class="category-btn" data-id="5">衣物饰品</button>
+</div>
+
+<!-- 商品列表 -->
+<div class="container">
+    <div id="productList" class="product-grid"></div>
+    <div id="pagination" class="pagination"></div>
+</div>
+
+<!-- 发布闲置模态框 -->
+<div id="publishModal" class="modal">
+    <div class="modal-content">
+        <h3>📤 发布闲置</h3>
+        <div class="form-group">
+            <label>标题 *</label>
+            <input type="text" id="pubTitle" placeholder="例如：九成新自行车">
+        </div>
+        <div class="form-group">
+            <label>价格 *</label>
+            <input type="number" id="pubPrice" placeholder="价格">
+        </div>
+        <div class="form-group">
+            <label>分类</label>
+            <select id="pubCategory">
+                <option value="">-- 请选择分类 --</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>描述</label>
+            <textarea id="pubDesc" rows="3" placeholder="描述物品状况、联系方式等"></textarea>
+        </div>
+        <div class="form-group">
+            <label>商品图片 *（可多选）</label>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <label for="pubImages" class="upload-btn">选择图片</label>
+                <span id="fileNames" style="font-size:13px; color:#666;">未选择任何文件</span>
+            </div>
+            <input type="file" id="pubImages" multiple accept="image/*" style="display:none">
+            <div id="imagePreview" class="image-preview"></div>
+        </div>
+        <button id="submitPublish" class="btn-primary">发布</button>
+        <button id="closeModal" class="btn-secondary">取消</button>
+    </div>
+</div>
+
+<script>
+    let currentPage = 1;
+    let currentCategory = '';
+    let currentKeyword = '';
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // 加载分类
+    async function loadCategories() {
+        try {
+            const res = await fetch('/api/admin/categories');
+            const data = await res.json();
+            if (data.code === 200 && data.data) {
+                const container = document.getElementById('categories');
+                let html = '<button class="category-btn active" data-id="">全部</button>';
+                html += data.data.map(c => `<button class="category-btn" data-id="${c.id}">${escapeHtml(c.name)}</button>`).join('');
+                container.innerHTML = html;
+                document.querySelectorAll('.category-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        currentCategory = btn.dataset.id;
+                        currentPage = 1;
+                        loadProducts();
+                    });
+                });
+            }
+        } catch(err) { console.error(err); }
+    }
+
+    // 加载商品
+    async function loadProducts() {
+        const container = document.getElementById('productList');
+        container.innerHTML = '<div style="text-align:center;padding:50px;">加载中...</div>';
+        let url = `/api/products?page=${currentPage}&pageSize=8`;
+        if (currentCategory) url += `&category_id=${currentCategory}`;
+        if (currentKeyword) url += `&keyword=${encodeURIComponent(currentKeyword)}`;
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            if (data.code === 200) {
+                renderProducts(data.data);
+                renderPagination(data.total, data.pageSize);
+            } else {
+                container.innerHTML = '<div style="text-align:center;padding:50px;">加载失败</div>';
+            }
+        } catch(err) {
+            console.error(err);
+            container.innerHTML = '<div style="text-align:center;padding:50px;">网络错误</div>';
+        }
+    }
+
+    function renderProducts(products) {
+        const container = document.getElementById('productList');
+        if (!products.length) {
+            container.innerHTML = '<div style="text-align:center;padding:50px;">暂无商品</div>';
+            return;
+        }
+        let html = '';
+        for (let p of products) {
+            let imgUrl = '/images/default-product.png';
+            if (p.images) {
+                try {
+                    const arr = JSON.parse(p.images);
+                    if (arr.length) imgUrl = arr[0];
+                } catch(e) {}
+            }
+            const sellerAvatar = p.seller_avatar || '/images/default-avatar.png';
+            html += `
+                <div class="product-card" onclick="location.href='/user/product-detail.html?id=${p.id}'">
+                    <div class="product-img"><img src="${imgUrl}" onerror="this.src='/images/default-product.png'"></div>
+                    <div class="product-info">
+                        <div class="product-title">${escapeHtml(p.title)}</div>
+                        <div class="product-price">¥${escapeHtml(p.price)}</div>
+                        <div class="product-meta">
+                            <span><img src="${sellerAvatar}" class="seller-avatar" onerror="this.src='/images/default-avatar.png'"> ${escapeHtml(p.seller_name || '匿名')}</span>
+                            <span>❤️ ${p.view_count || 0}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+    }
+
+    function renderPagination(total, pageSize) {
+        const totalPages = Math.ceil(total / pageSize);
+        const container = document.getElementById('pagination');
+        if (totalPages <= 1) { container.innerHTML = ''; return; }
+        let btns = '';
+        for (let i = 1; i <= totalPages; i++) {
+            btns += `<button onclick="goPage(${i})" ${i === currentPage ? 'class="active"' : ''}>${i}</button>`;
+        }
+        container.innerHTML = btns;
+    }
+
+    window.goPage = function(page) {
+        currentPage = page;
+        loadProducts();
+    };
+
+    document.getElementById('searchBtn').addEventListener('click', () => {
+        currentKeyword = document.getElementById('searchInput').value;
+        currentPage = 1;
+        loadProducts();
+    });
+    document.getElementById('searchInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            currentKeyword = e.target.value;
+            currentPage = 1;
+            loadProducts();
+        }
+    });
+
+    // 发布闲置
+    document.getElementById('publishBtn').addEventListener('click', async (e) => {
+        e.preventDefault();
+        try {
+            const res = await fetch('/api/admin/categories');
+            const data = await res.json();
+            const select = document.getElementById('pubCategory');
+            if (data.code === 200 && data.data) {
+                select.innerHTML = '<option value="">-- 请选择分类 --</option>' + data.data.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+            }
+        } catch(err) {}
+        document.getElementById('pubTitle').value = '';
+        document.getElementById('pubPrice').value = '';
+        document.getElementById('pubDesc').value = '';
+        document.getElementById('pubImages').value = '';
+        document.getElementById('imagePreview').innerHTML = '';
+        document.getElementById('fileNames').innerText = '未选择任何文件';
+        document.getElementById('publishModal').style.display = 'flex';
+    });
+
+    document.getElementById('closeModal').addEventListener('click', () => {
+        document.getElementById('publishModal').style.display = 'none';
+    });
+
+    document.getElementById('pubImages').addEventListener('change', function(e) {
+        const preview = document.getElementById('imagePreview');
+        const fileNamesSpan = document.getElementById('fileNames');
+        preview.innerHTML = '';
+        const files = e.target.files;
+        if (files.length === 0) {
+            fileNamesSpan.innerText = '未选择任何文件';
+            return;
+        }
+        fileNamesSpan.innerText = `已选择 ${files.length} 个文件`;
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const img = document.createElement('img');
+                    img.src = ev.target.result;
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+    });
+
+    document.getElementById('submitPublish').addEventListener('click', async () => {
+        const title = document.getElementById('pubTitle').value.trim();
+        const price = document.getElementById('pubPrice').value;
+        const desc = document.getElementById('pubDesc').value.trim();
+        const category_id = document.getElementById('pubCategory').value;
+        const files = document.getElementById('pubImages').files;
+        if (!title) { alert('请填写标题'); return; }
+        if (!price) { alert('请填写价格'); return; }
+        if (files.length === 0) { alert('请至少上传一张商品图片'); return; }
+        const formData = new FormData();
+        formData.append('title', title);
+        formData.append('price', price);
+        formData.append('description', desc);
+        formData.append('category_id', category_id);
+        for (let i = 0; i < files.length; i++) formData.append('images', files[i]);
+        try {
+            const res = await fetch('/api/products', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.code === 200) {
+                alert('发布成功');
+                document.getElementById('publishModal').style.display = 'none';
+                loadProducts();
+            } else {
+                alert(data.message);
+            }
+        } catch(err) {
+            alert('发布失败');
+        }
+    });
+
+    // 用户信息
+    async function loadUser() {
+        try {
+            const res = await fetch('/api/auth/me');
+            const data = await res.json();
+            if (data.code === 200) {
+                document.getElementById('userNickname').innerHTML = `👤 ${escapeHtml(data.data.nickname || data.data.username)}`;
+            } else {
+                window.location.href = '/login';
+            }
+        } catch(err) {
+            window.location.href = '/login';
+        }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+        e.preventDefault();
+        await fetch('/api/auth/logout', { method: 'POST' });
+        window.location.href = '/login';
+    });
+
+    loadUser();
+    loadCategories();
+    loadProducts();
+</script>
+</body>
+</html>

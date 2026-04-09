@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分类管理 - 校园二手管理后台</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: system-ui, 'Segoe UI', sans-serif;
+            background: #f0f2ef;
+            padding: 24px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        h1 {
+            font-size: 22px;
+            color: #2d4a29;
+        }
+        .back-link {
+            color: #5f8b4c;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        /* 按钮和表格 */
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .add-btn {
+            background: #5f8b4c;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .add-btn:hover {
+            background: #3f6832;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table th, .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eef2e8;
+        }
+        .data-table th {
+            background: #f8faf5;
+            color: #5a6b50;
+            font-weight: 600;
+        }
+        .cat-name-input {
+            padding: 6px 12px;
+            border: 1px solid #d4dec5;
+            border-radius: 30px;
+            width: 160px;
+        }
+        .sort-input {
+            width: 70px;
+            padding: 6px 8px;
+            border: 1px solid #d4dec5;
+            border-radius: 20px;
+            text-align: center;
+        }
+        .btn-sm {
+            padding: 4px 10px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            margin-right: 6px;
+        }
+        .btn-edit {
+            background: #eef2e8;
+            color: #3c5e34;
+        }
+        .btn-delete {
+            background: #ffe5df;
+            color: #bc5a3c;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #8aa07e;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="header">
+            <h1>📂 商品分类管理</h1>
+            <a href="/admin" class="back-link">← 返回管理后台</a>
+        </div>
+        
+        <!-- 按钮在左边 -->
+        <div class="table-header">
+            <button class="add-btn" onclick="showAddModal()">+ 新增分类</button>
+            <div></div>
+        </div>
+        
+        <table class="data-table">
+            <thead>
+                <tr><th>ID</th><th>分类名称</th><th>排序</th><th>操作</th></tr>
+            </thead>
+            <tbody id="categoryList">
+                <tr><td colspan="4" class="empty-state">加载中...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 新增/编辑弹窗 -->
+<div id="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); align-items:center; justify-content:center; z-index:1000;">
+    <div style="background:white; border-radius:24px; padding:24px; width:90%; max-width:400px;">
+        <h3 id="modalTitle" style="margin-bottom:20px;">新增分类</h3>
+        <input type="hidden" id="editId">
+        <div style="margin-bottom:16px;">
+            <label style="display:block; margin-bottom:6px;">分类名称</label>
+            <input type="text" id="categoryName" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:30px;">
+        </div>
+        <div style="margin-bottom:20px;">
+            <label style="display:block; margin-bottom:6px;">排序（数字越小越靠前）</label>
+            <input type="number" id="sortOrder" value="0" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:30px;">
+        </div>
+        <div style="display:flex; gap:12px;">
+            <button onclick="saveCategory()" style="flex:1; background:#5f8b4c; color:white; border:none; padding:10px; border-radius:40px; cursor:pointer;">保存</button>
+            <button onclick="closeModal()" style="flex:1; background:#f0f2ef; border:1px solid #ddd; padding:10px; border-radius:40px; cursor:pointer;">取消</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    async function loadCategories() {
+        const tbody = document.getElementById('categoryList');
+        tbody.innerHTML = '<tr><td colspan="4" class="empty-state">加载中...</td></tr>';
+        try {
+            const res = await fetch('/api/admin/categories');
+            const data = await res.json();
+            if (data.code === 200 && data.data.length) {
+                let html = '';
+                for (let c of data.data) {
+                    html += `
+                        <tr>
+                            <td>${c.id}</td>
+                            <td><input type="text" id="name_${c.id}" value="${escapeHtml(c.name)}" class="cat-name-input"></td>
+                            <td><input type="number" id="sort_${c.id}" value="${c.sort_order}" class="sort-input"></td>
+                            <td>
+                                <button class="btn-sm btn-edit" onclick="updateCategory(${c.id})">保存</button>
+                                <button class="btn-sm btn-delete" onclick="deleteCategory(${c.id})">删除</button>
+                            </td>
+                        </tr>
+                    `;
+                }
+                tbody.innerHTML = html;
+            } else {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">暂无分类，点击上方按钮添加</td></tr>';
+            }
+        } catch(err) {
+            tbody.innerHTML = '<tr><td colspan="4" class="empty-state">加载失败</td></tr>';
+        }
+    }
+    
+    function showAddModal() {
+        document.getElementById('modalTitle').innerText = '新增分类';
+        document.getElementById('editId').value = '';
+        document.getElementById('categoryName').value = '';
+        document.getElementById('sortOrder').value = '0';
+        document.getElementById('modal').style.display = 'flex';
+    }
+    
+    function closeModal() {
+        document.getElementById('modal').style.display = 'none';
+    }
+    
+    async function saveCategory() {
+        const id = document.getElementById('editId').value;
+        const name = document.getElementById('categoryName').value.trim();
+        const sort_order = document.getElementById('sortOrder').value;
+        if (!name) {
+            alert('请填写分类名称');
+            return;
+        }
+        const url = id ? `/api/admin/categories/${id}` : '/api/admin/categories';
+        const method = id ? 'PUT' : 'POST';
+        try {
+            const res = await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, sort_order })
+            });
+            const data = await res.json();
+            if (data.code === 200) {
+                alert(id ? '更新成功' : '添加成功');
+                closeModal();
+                loadCategories();
+            } else {
+                alert(data.message);
+            }
+        } catch(err) {
+            alert('操作失败');
+        }
+    }
+    
+    window.updateCategory = async (id) => {
+        const name = document.getElementById(`name_${id}`).value.trim();
+        const sort_order = document.getElementById(`sort_${id}`).value;
+        if (!name) {
+            alert('分类名称不能为空');
+            return;
+        }
+        try {
+            const res = await fetch(`/api/admin/categories/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, sort_order })
+            });
+            const data = await res.json();
+            if (data.code === 200) {
+                alert('更新成功');
+                loadCategories();
+            } else {
+                alert(data.message);
+            }
+        } catch(err) {
+            alert('更新失败');
+        }
+    };
+    
+    window.deleteCategory = async (id) => {
+        if (!confirm('确定删除这个分类吗？如果分类下有商品将无法删除。')) return;
+        try {
+            const res = await fetch(`/api/admin/categories/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.code === 200) {
+                alert('删除成功');
+                loadCategories();
+            } else {
+                alert(data.message);
+            }
+        } catch(err) {
+            alert('删除失败');
+        }
+    };
+    
+    async function checkAuth() {
+        const res = await fetch('/api/auth/me');
+        const data = await res.json();
+        if (data.code !== 200 || data.data.role !== 'admin') {
+            window.location.href = '/admin_login.html';
+        }
+    }
+    
+    checkAuth();
+    loadCategories();
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加入 · 校园二手</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #eef0e5;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .card {
+            max-width: 500px;
+            width: 100%;
+            background: #fffdf7;
+            border-radius: 44px 32px 44px 32px;
+            padding: 34px 28px 42px;
+            box-shadow: 0 20px 30px -12px rgba(0,0,0,0.08);
+        }
+        .logo-icon { font-size: 48px; text-align: center; margin-bottom: 8px; }
+        h2 { text-align: center; font-weight: 600; color: #2d5a2c; margin-bottom: 8px; }
+        .sub { text-align: center; color: #6c7c61; margin-bottom: 28px; font-size: 14px; }
+        .form-group { margin-bottom: 20px; }
+        label { font-weight: 500; font-size: 14px; color: #3c5e34; display: block; margin-bottom: 6px; }
+        input {
+            width: 100%;
+            padding: 12px 18px;
+            border-radius: 48px;
+            border: 1px solid #d4dec5;
+            background: #fefcf5;
+            font-size: 15px;
+            outline: none;
+        }
+        input:focus { border-color: #7da064; box-shadow: 0 0 0 2px #d9e8ce; }
+        button {
+            background: #5a8148;
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 16px;
+            color: white;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+        .footer-link {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 14px;
+        }
+        .footer-link a { color: #5f874b; text-decoration: none; border-bottom: 1px dotted #bdd6aa; }
+        .error, .success {
+            padding: 12px;
+            border-radius: 50px;
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .error { background: #ffefe5; color: #bc5a3c; }
+        .success { background: #e3f2df; color: #2d6a2f; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="logo-icon">🌱📖</div>
+    <h2>成为校园一员</h2>
+    <div class="sub">注册后即可买卖闲置物品</div>
+
+    <div id="errorMsg" class="error"></div>
+    <div id="successMsg" class="success"></div>
+
+    <form id="registerForm">
+        <div class="form-group">
+            <label>用户名 *</label>
+            <input type="text" id="username" placeholder="字母数字组合，用于登录" autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label>密码 *</label>
+            <input type="password" id="password" placeholder="至少6位">
+        </div>
+        <div class="form-group">
+            <label>昵称（选填）</label>
+            <input type="text" id="nickname" placeholder="集市上显示的名字">
+        </div>
+        <div class="form-group">
+            <label>邮箱 / 手机（选填）</label>
+            <input type="text" id="contact" placeholder="方便联系">
+        </div>
+        <button type="submit">🍃 注册，开启二手之旅</button>
+    </form>
+    <div class="footer-link">
+        <a href="/login">← 返回登录页面</a>
+    </div>
+</div>
+
+<script>
+    const regForm = document.getElementById('registerForm');
+    const errDiv = document.getElementById('errorMsg');
+    const sucDiv = document.getElementById('successMsg');
+
+    regForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errDiv.style.display = 'none';
+        sucDiv.style.display = 'none';
+
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        const nickname = document.getElementById('nickname').value.trim();
+        const contact = document.getElementById('contact').value.trim();
+
+        if (!username || !password) {
+            errDiv.innerText = '用户名和密码不能为空';
+            errDiv.style.display = 'block';
+            return;
+        }
+        if (password.length < 4) {
+            errDiv.innerText = '密码至少4位';
+            errDiv.style.display = 'block';
+            return;
+        }
+
+        try {
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username,
+                    password,
+                    nickname: nickname || username,
+                    email: contact.includes('@') ? contact : '',
+                    phone: !isNaN(contact) ? contact : ''
+                })
+            });
+            const data = await res.json();
+            if (data.code === 200) {
+                sucDiv.innerText = '🎉 注册成功！3秒后跳转登录页';
+                sucDiv.style.display = 'block';
+                setTimeout(() => { window.location.href = '/login'; }, 2500);
+            } else {
+                errDiv.innerText = data.message || '注册失败';
+                errDiv.style.display = 'block';
+            }
+        } catch (err) {
+            errDiv.innerText = '服务器开小差了';
+            errDiv.style.display = 'block';
+        }
+    });
+</script>
+</body>
+</html>

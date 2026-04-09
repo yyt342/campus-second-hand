@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>闲置管理 - 管理后台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: system-ui; background: #f0f2f5; padding: 20px; }
+        .container { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h2 { margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; }
+        .btn { padding: 5px 12px; border: none; border-radius: 6px; cursor: pointer; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .back-btn { margin-bottom: 20px; display: inline-block; color: #667eea; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="back-btn" onclick="location.href='/admin'">← 返回首页</div>
+        <h2>📦 闲置管理</h2>
+        <table>
+            <thead><tr><th>ID</th><th>标题</th><th>价格</th><th>卖家</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="productList"></tbody>
+        </table>
+    </div>
+    <script>
+        async function loadProducts() {
+            const res = await fetch('/api/admin/products');
+            const data = await res.json();
+            if (data.code === 200) {
+                const tbody = document.getElementById('productList');
+                tbody.innerHTML = data.data.map(p => `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.title}</td>
+                        <td>¥${p.price}</td>
+                        <td>${p.seller || '-'}</td>
+                        <td>${p.status === 1 ? '上架' : '下架'}</td>
+                        <td><button class="btn btn-danger" onclick="deleteProduct(${p.id})">删除</button></td>
+                    </tr>
+                `).join('');
+            }
+        }
+        async function deleteProduct(id) {
+            if (confirm('确定删除该商品吗？')) {
+                await fetch(`/api/admin/products/${id}`, { method: 'DELETE' });
+                loadProducts();
+            }
+        }
+        loadProducts();
+    </script>
+</body>
+</html>

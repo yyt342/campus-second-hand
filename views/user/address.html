@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>地址管理 · 校园二手</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#f5f7f2; font-family: system-ui, 'Segoe UI', sans-serif; padding:20px; }
+        .container { max-width:700px; margin:0 auto; }
+        
+        /* 头部 */
+        .top-bar { background:white; border-radius:28px; padding:14px 20px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 1px 4px rgba(0,0,0,0.04); }
+        .logo { font-size:18px; font-weight:600; color:#5f8b4c; }
+        .back-link { color:#5f8b4c; text-decoration:none; font-size:13px; }
+        
+        /* 标题 */
+        .page-header { margin-bottom:20px; }
+        .page-title { font-size:22px; font-weight:600; color:#2d4a29; }
+        .page-desc { color:#8aa07e; font-size:13px; margin-top:4px; }
+        
+        /* 新建地址按钮 */
+        .add-btn { background:#5f8b4c; color:white; border:none; padding:10px 20px; border-radius:40px; font-size:14px; font-weight:500; cursor:pointer; display:flex; align-items:center; gap:6px; margin-bottom:20px; }
+        .add-btn:hover { background:#3f6832; }
+        
+        /* 地址列表 */
+        .address-list { display:flex; flex-direction:column; gap:12px; margin-bottom:20px; }
+        
+        /* 地址卡片 */
+        .address-card { background:white; border-radius:20px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.04); border:1px solid #eef2e8; transition:all 0.2s; }
+        .address-card.default { background:#f8faf5; border-color:#d4dec5; }
+        
+        .card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px; }
+        .name { font-weight:600; font-size:15px; color:#2d4a29; }
+        .phone { color:#8aa07e; font-size:12px; margin-left:8px; }
+        .default-badge { background:#5f8b4c; color:white; padding:2px 8px; border-radius:20px; font-size:10px; }
+        
+        .address-text { color:#5a6b50; font-size:13px; line-height:1.4; margin-bottom:12px; padding-left:4px; }
+        
+        .card-actions { display:flex; gap:12px; padding-top:10px; border-top:1px solid #eef2e8; }
+        .action-btn { background:none; border:none; padding:5px 12px; border-radius:30px; font-size:12px; cursor:pointer; transition:0.2s; }
+        .action-edit { background:#eef2e8; color:#3c5e34; }
+        .action-edit:hover { background:#e3efda; }
+        .action-delete { background:#fff0ed; color:#bc5a3c; }
+        .action-delete:hover { background:#ffe5df; }
+        .action-default { background:#e8f0e2; color:#5f8b4c; }
+        .action-default:hover { background:#d0e2c4; }
+        
+        /* 表单浮层 */
+        .form-overlay { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; z-index:1000; visibility:hidden; opacity:0; transition:0.2s; }
+        .form-overlay.show { visibility:visible; opacity:1; }
+        .form-container { background:white; border-radius:32px; width:90%; max-width:480px; padding:24px; box-shadow:0 20px 35px rgba(0,0,0,0.2); }
+        .form-title { font-size:18px; font-weight:600; color:#2d4a29; margin-bottom:20px; }
+        .form-group { margin-bottom:16px; }
+        .form-group label { display:block; font-size:12px; font-weight:500; color:#5a6b50; margin-bottom:5px; }
+        .form-group input, .form-group select { width:100%; padding:10px 14px; border:1px solid #d4dec5; border-radius:30px; font-size:14px; outline:none; background:white; }
+        .form-group input:focus, .form-group select:focus { border-color:#8bb56a; box-shadow:0 0 0 2px #d9e8ce; }
+        .form-row { display:flex; gap:12px; }
+        .form-row .form-group { flex:1; }
+        .checkbox-group { display:flex; align-items:center; gap:8px; margin:16px 0; }
+        .checkbox-group input { width:16px; height:16px; }
+        .checkbox-group label { font-size:13px; color:#5a6b50; }
+        .form-buttons { display:flex; gap:12px; margin-top:20px; }
+        .btn-save { flex:1; background:#5f8b4c; color:white; border:none; padding:10px; border-radius:40px; font-size:14px; cursor:pointer; }
+        .btn-save:hover { background:#3f6832; }
+        .btn-cancel { flex:1; background:#f0f2ef; color:#3c5e34; border:1px solid #d4dec5; padding:10px; border-radius:40px; font-size:14px; cursor:pointer; }
+        .btn-cancel:hover { background:#e4e8de; }
+        
+        /* 空状态 */
+        .empty-state { text-align:center; padding:50px 20px; background:white; border-radius:28px; color:#8aa07e; }
+        .empty-icon { font-size:48px; margin-bottom:12px; }
+        .empty-state h3 { font-size:16px; color:#4a6741; margin-bottom:6px; }
+        .empty-state p { font-size:13px; }
+        
+        .loading { text-align:center; padding:40px; color:#8aa07e; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 头部 -->
+    <div class="top-bar">
+        <div class="logo">🏫 校园二手交易网站</div>
+        <a href="/user" class="back-link">← 返回</a>
+    </div>
+    
+    <!-- 标题 -->
+    <div class="page-header">
+        <div class="page-title">收货地址</div>
+        <div class="page-desc">管理你的寝室收货地址</div>
+    </div>
+    
+    <!-- 新建地址按钮 -->
+    <button class="add-btn" id="showFormBtn">+ 新建地址</button>
+    
+    <!-- 地址列表 -->
+    <div id="addressList" class="address-list">
+        <div class="loading">加载中...</div>
+    </div>
+</div>
+
+<!-- 表单浮层 -->
+<div id="formOverlay" class="form-overlay">
+    <div class="form-container">
+        <div class="form-title" id="formTitle">新建地址</div>
+        <form id="addressForm">
+            <input type="hidden" id="addressId">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>收货人</label>
+                    <input type="text" id="receiverName" placeholder="姓名" required>
+                </div>
+                <div class="form-group">
+                    <label>手机号</label>
+                    <input type="tel" id="phone" placeholder="手机号" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>校区</label>
+                    <select id="campus" required>
+                        <option value="">请选择</option>
+                        <option value="主校区">主校区</option>
+                        <option value="西校区">西校区</option>
+                        <option value="东校区">东校区</option>
+                        <option value="北校区">北校区</option>
+                        <option value="南校区">南校区</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>寝室楼</label>
+                    <input type="text" id="building" placeholder="例：紫荆1号楼" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>房间号</label>
+                <input type="text" id="room" placeholder="例：101室" required>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="isDefault">
+                <label for="isDefault">设为默认地址</label>
+            </div>
+            <div class="form-buttons">
+                <button type="submit" class="btn-save" id="submitBtn">保存</button>
+                <button type="button" class="btn-cancel" id="closeFormBtn">取消</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    let editingId = null;
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    // 显示表单
+    function showForm() {
+        document.getElementById('formOverlay').classList.add('show');
+    }
+    
+    // 隐藏表单
+    function hideForm() {
+        document.getElementById('formOverlay').classList.remove('show');
+        resetForm();
+    }
+    
+    // 重置表单
+    function resetForm() {
+        document.getElementById('addressId').value = '';
+        document.getElementById('receiverName').value = '';
+        document.getElementById('phone').value = '';
+        document.getElementById('campus').value = '';
+        document.getElementById('building').value = '';
+        document.getElementById('room').value = '';
+        document.getElementById('isDefault').checked = false;
+        document.getElementById('formTitle').innerText = '新建地址';
+        document.getElementById('submitBtn').innerText = '保存';
+        editingId = null;
+    }
+    
+    // 加载地址列表
+    async function loadAddresses() {
+        const container = document.getElementById('addressList');
+        container.innerHTML = '<div class="loading">加载中...</div>';
+        try {
+            const res = await fetch('/api/address');
+            const data = await res.json();
+            if (data.code === 200) {
+                if (data.data.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">📭</div>
+                            <h3>暂无收货地址</h3>
+                            <p>点击「新建地址」添加你的寝室地址</p>
+                        </div>
+                    `;
+                    return;
+                }
+                renderAddresses(data.data);
+            } else {
+                container.innerHTML = '<div class="empty-state">加载失败，请刷新</div>';
+            }
+        } catch(err) {
+            container.innerHTML = '<div class="empty-state">网络错误</div>';
+        }
+    }
+    
+    function renderAddresses(addresses) {
+        const container = document.getElementById('addressList');
+        let html = '';
+        for (let addr of addresses) {
+            const isDefault = addr.is_default === 1;
+            const fullAddr = [addr.campus, addr.building, addr.room].filter(Boolean).join(' · ');
+            html += `
+                <div class="address-card ${isDefault ? 'default' : ''}">
+                    <div class="card-header">
+                        <div>
+                            <span class="name">${escapeHtml(addr.receiver_name)}</span>
+                            <span class="phone">${escapeHtml(addr.phone)}</span>
+                        </div>
+                        ${isDefault ? '<span class="default-badge">默认</span>' : ''}
+                    </div>
+                    <div class="address-text">📍 ${escapeHtml(fullAddr)}</div>
+                    <div class="card-actions">
+                        <button class="action-btn action-edit" onclick="editAddress(${addr.id})">编辑</button>
+                        <button class="action-btn action-delete" onclick="deleteAddress(${addr.id})">删除</button>
+                        ${!isDefault ? `<button class="action-btn action-default" onclick="setDefault(${addr.id})">设为默认</button>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+    }
+    
+    // 编辑地址
+    window.editAddress = async (id) => {
+        const res = await fetch('/api/address');
+        const data = await res.json();
+        const addr = data.data.find(a => a.id == id);
+        if (addr) {
+            document.getElementById('addressId').value = addr.id;
+            document.getElementById('receiverName').value = addr.receiver_name;
+            document.getElementById('phone').value = addr.phone;
+            document.getElementById('campus').value = addr.campus || '';
+            document.getElementById('building').value = addr.building || '';
+            document.getElementById('room').value = addr.room || '';
+            document.getElementById('isDefault').checked = addr.is_default === 1;
+            document.getElementById('formTitle').innerText = '编辑地址';
+            document.getElementById('submitBtn').innerText = '更新';
+            editingId = id;
+            showForm();
+        }
+    };
+    
+    // 删除地址
+    window.deleteAddress = async (id) => {
+        if (!confirm('确定删除这个地址吗？')) return;
+        try {
+            const res = await fetch(`/api/address/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.code === 200) {
+                loadAddresses();
+            } else {
+                alert(data.message);
+            }
+        } catch(err) {
+            alert('删除失败');
+        }
+    };
+    
+    // 设为默认
+    window.setDefault = async (id) => {
+        try {
+            const res = await fetch('/api/address');
+            const data = await res.json();
+            const addr = data.data.find(a => a.id == id);
+            if (addr) {
+                addr.is_default = 1;
+                await fetch(`/api/address/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(addr)
+                });
+                loadAddresses();
+            }
+        } catch(err) {
+            alert('设置失败');
+        }
+    };
+    
+    // 新建按钮
+    document.getElementById('showFormBtn').addEventListener('click', () => {
+        resetForm();
+        showForm();
+    });
+    
+    // 关闭按钮
+    document.getElementById('closeFormBtn').addEventListener('click', hideForm);
+    
+    // 点击浮层背景关闭
+    document.getElementById('formOverlay').addEventListener('click', (e) => {
+        if (e.target === document.getElementById('formOverlay')) hideForm();
+    });
+    
+    // 提交表单
+    document.getElementById('addressForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('addressId').value;
+        const payload = {
+            receiver_name: document.getElementById('receiverName').value.trim(),
+            phone: document.getElementById('phone').value.trim(),
+            campus: document.getElementById('campus').value,
+            building: document.getElementById('building').value.trim(),
+            room: document.getElementById('room').value.trim(),
+            is_default: document.getElementById('isDefault').checked ? 1 : 0
+        };
+        if (!payload.receiver_name || !payload.phone || !payload.campus || !payload.building || !payload.room) {
+            alert('请填写完整信息');
+            return;
+        }
+        let url = '/api/address';
+        let method = 'POST';
+        if (id) {
+            url += `/${id}`;
+            method = 'PUT';
+        }
+        try {
+            const res = await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.code === 200) {
+                hideForm();
+                loadAddresses();
+            } else {
+                alert(data.message);
+            }
+        } catch(err) {
+            alert('操作失败');
+        }
+    });
+    
+    // 检查登录
+    async function checkAuth() {
+        const res = await fetch('/api/auth/me');
+        const data = await res.json();
+        if (data.code !== 200) window.location.href = '/login';
+    }
+    
+    checkAuth();
+    loadAddresses();
+</script>
+</body>
+</html>

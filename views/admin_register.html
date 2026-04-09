@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>管理员注册</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #e2e6da;
+            font-family: system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .card {
+            background: white;
+            padding: 32px;
+            border-radius: 32px;
+            width: 400px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 60px;
+            border: 1px solid #ccc;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #44633e;
+            color: white;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+        }
+        .msg { margin: 10px 0; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>📝 注册管理员</h2>
+    <p>注册码: admin2024</p>
+    <div id="msg" class="msg"></div>
+    <input type="text" id="username" placeholder="账号">
+    <input type="password" id="password" placeholder="密码">
+    <input type="text" id="nickname" placeholder="昵称">
+    <input type="text" id="adminCode" placeholder="注册码">
+    <button onclick="register()">注册</button>
+    <div style="margin-top: 15px; text-align: center;"><a href="/admin_login">← 返回登录</a></div>
+</div>
+<script>
+    async function register() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const nickname = document.getElementById('nickname').value;
+        const adminCode = document.getElementById('adminCode').value;
+        const msgDiv = document.getElementById('msg');
+        if (!username || !password) {
+            msgDiv.innerText = '请填写账号和密码';
+            return;
+        }
+        if (adminCode !== 'admin2024') {
+            msgDiv.innerText = '注册码错误';
+            return;
+        }
+        const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password, nickname, role: 'admin', adminCode })
+        });
+        const data = await res.json();
+        if (data.code === 200) {
+            msgDiv.innerText = '注册成功！跳转登录...';
+            setTimeout(() => { window.location.href = '/admin_login'; }, 1500);
+        } else {
+            msgDiv.innerText = data.message;
+        }
+    }
+</script>
+</body>
+</html>

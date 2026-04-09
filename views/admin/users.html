@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>用户管理 - 管理后台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: system-ui; background: #f0f2f5; padding: 20px; }
+        .container { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h2 { margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; }
+        .btn { padding: 5px 12px; border: none; border-radius: 6px; cursor: pointer; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .back-btn { margin-bottom: 20px; display: inline-block; color: #667eea; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="back-btn" onclick="location.href='/admin'">← 返回首页</div>
+        <h2>👥 用户管理</h2>
+        <table id="userTable">
+            <thead>
+                <tr><th>ID</th><th>用户名</th><th>昵称</th><th>角色</th><th>状态</th><th>操作</th></tr>
+            </thead>
+            <tbody id="userList"></tbody>
+        </table>
+    </div>
+    <script>
+        async function loadUsers() {
+            const res = await fetch('/api/admin/users');
+            const data = await res.json();
+            if (data.code === 200) {
+                const tbody = document.getElementById('userList');
+                tbody.innerHTML = data.data.map(u => `
+                    <tr>
+                        <td>${u.id}</td>
+                        <td>${u.username}</td>
+                        <td>${u.nickname || '-'}</td>
+                        <td>${u.role}</td>
+                        <td>${u.status === 1 ? '正常' : '禁用'}</td>
+                        <td>
+                            <button class="btn ${u.status === 1 ? 'btn-danger' : 'btn-success'}" 
+                                    onclick="toggleUser(${u.id}, ${u.status === 1 ? 0 : 1})">
+                                ${u.status === 1 ? '禁用' : '启用'}
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+        async function toggleUser(id, status) {
+            await fetch(`/api/admin/users/${id}/status`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            });
+            loadUsers();
+        }
+        loadUsers();
+    </script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品详情 - 校园二手</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#f5f7f2; font-family: system-ui; padding:24px; }
+        .container { max-width:1000px; margin:0 auto; background:white; border-radius:32px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,0.05); }
+        .back-btn { padding:16px 24px; cursor:pointer; color:#5f8b4c; display:inline-block; }
+        .product-detail { display:flex; flex-wrap:wrap; gap:30px; padding:24px; }
+        .product-images { flex:1; min-width:250px; background:#f9fbf6; border-radius:24px; display:flex; align-items:center; justify-content:center; padding:20px; }
+        .product-images img { max-width:100%; max-height:300px; border-radius:16px; object-fit:contain; }
+        .product-info { flex:1; }
+        .title { font-size:26px; font-weight:600; margin-bottom:12px; }
+        .price { font-size:32px; color:#e67e22; font-weight:bold; margin:16px 0; }
+        .seller { color:#666; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid #eee; display:flex; align-items:center; gap:8px; }
+        .seller img { width:32px; height:32px; border-radius:50%; object-fit:cover; }
+        .description { margin:20px 0; line-height:1.6; color:#333; }
+        .actions { display:flex; gap:16px; margin-top:24px; }
+        .btn { padding:12px 24px; border:none; border-radius:40px; font-size:16px; cursor:pointer; }
+        .btn-primary { background:#5f8b4c; color:white; }
+        .btn-outline { background:white; border:1px solid #ddd; }
+        .message-area { margin-top:32px; border-top:1px solid #eee; padding:24px; }
+        .message-item { display:flex; gap:12px; margin-bottom:20px; }
+        .message-avatar { width:40px; height:40px; border-radius:50%; object-fit:cover; }
+        .message-content { flex:1; }
+        .message-user { font-weight:600; margin-right:8px; }
+        .message-time { font-size:12px; color:#999; }
+        .input-group { display:flex; margin-top:20px; gap:12px; }
+        .input-group input { flex:1; padding:12px 16px; border:1px solid #ddd; border-radius:40px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="back-btn" onclick="history.back()">← 返回</div>
+    <div class="product-detail">
+        <div class="product-images" id="productImage">📦</div>
+        <div class="product-info">
+            <div class="title" id="title">加载中...</div>
+            <div class="price" id="price"></div>
+            <div class="seller" id="seller"></div>
+            <div class="description" id="description"></div>
+            <div class="actions">
+                <button class="btn btn-primary" id="buyBtn">立即购买</button>
+                <button class="btn btn-outline" id="favoriteBtn">🤍 收藏</button>
+            </div>
+        </div>
+    </div>
+    <div class="message-area">
+        <h3>留言区</h3>
+        <div id="messageList"></div>
+        <div class="input-group">
+            <input type="text" id="messageInput" placeholder="写下你的留言...">
+            <button class="btn btn-primary" id="sendMsgBtn">发送</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const productId = urlParams.get('id');
+    let currentUser = null;
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    async function fetchUser() {
+        const res = await fetch('/api/auth/me');
+        const data = await res.json();
+        if (data.code === 200) {
+            currentUser = data.data;
+        } else {
+            window.location.href = '/login';
+        }
+    }
+
+    async function loadProduct() {
+        const res = await fetch(`/api/products/${productId}`);
+        const data = await res.json();
+        if (data.code === 200) {
+            const p = data.data;
+            document.getElementById('title').innerText = p.title;
+            document.getElementById('price').innerHTML = `¥${p.price}`;
+            const sellerAvatar = p.seller_avatar ? p.seller_avatar : '/images/default-avatar.png';
+            document.getElementById('seller').innerHTML = `<img src="${sellerAvatar}" onerror="this.src='/images/default-avatar.png'"> 卖家：${escapeHtml(p.nickname || '匿名')} | 浏览量：${p.view_count || 0}`;
+            document.getElementById('description').innerText = p.description || '暂无描述';
+            let imgHtml = '📦';
+            if (p.images) {
+                try {
+                    const images = JSON.parse(p.images);
+                    if (images.length) imgHtml = `<img src="${images[0]}" onerror="this.src='/images/default-product.png'">`;
+                } catch(e) {}
+            }
+            document.getElementById('productImage').innerHTML = imgHtml;
+            checkFavorite();
+        } else {
+            alert('商品不存在');
+            history.back();
+        }
+    }
+
+    async function checkFavorite() {
+        if (!currentUser) return;
+        const res = await fetch(`/api/favorites/check/${productId}`);
+        const data = await res.json();
+        const favBtn = document.getElementById('favoriteBtn');
+        if (data.isFav) {
+            favBtn.innerHTML = '❤️ 已收藏';
+            favBtn.onclick = () => removeFavorite();
+        } else {
+            favBtn.innerHTML = '🤍 收藏';
+            favBtn.onclick = () => addFavorite();
+        }
+    }
+
+    async function addFavorite() {
+        const res = await fetch('/api/favorites', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_id: productId })
+        });
+        const data = await res.json();
+        alert(data.message);
+        if (data.code === 200) checkFavorite();
+    }
+
+    async function removeFavorite() {
+        const res = await fetch(`/api/favorites/${productId}`, { method: 'DELETE' });
+        const data = await res.json();
+        alert(data.message);
+        if (data.code === 200) checkFavorite();
+    }
+
+    document.getElementById('buyBtn').addEventListener('click', async () => {
+        if (!currentUser) return;
+        const addrRes = await fetch('/api/address');
+        const addrData = await addrRes.json();
+        let addressId = null;
+        if (addrData.code === 200 && addrData.data.length) {
+            const defaultAddr = addrData.data.find(a => a.is_default === 1) || addrData.data[0];
+            addressId = defaultAddr.id;
+        }
+        if (!addressId) {
+            if (confirm('您还没有收货地址，是否去添加？')) {
+                window.location.href = '/user/address.html';
+            }
+            return;
+        }
+        const res = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_id: productId, address_id: addressId })
+        });
+        const data = await res.json();
+        if (data.code === 200) {
+            alert('订单创建成功！请前往“我的订单”支付');
+            window.location.href = '/user/orders.html';
+        } else {
+            alert(data.message);
+        }
+    });
+
+    async function loadMessages() {
+        const res = await fetch(`/api/messages/product/${productId}`);
+        const data = await res.json();
+        if (data.code === 200) {
+            const container = document.getElementById('messageList');
+            if (!data.data.length) {
+                container.innerHTML = '<div style="color:#999;">暂无留言，快来抢沙发~</div>';
+                return;
+            }
+            let html = '';
+            for (let msg of data.data) {
+                const avatar = msg.avatar ? msg.avatar : '/images/default-avatar.png';
+                html += `
+                    <div class="message-item">
+                        <img class="message-avatar" src="${avatar}" onerror="this.src='/images/default-avatar.png'">
+                        <div class="message-content">
+                            <div><span class="message-user">${escapeHtml(msg.nickname || '匿名')}</span><span class="message-time">${new Date(msg.create_time).toLocaleString()}</span></div>
+                            <div>${escapeHtml(msg.content)}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+    }
+
+    document.getElementById('sendMsgBtn').addEventListener('click', async () => {
+        const content = document.getElementById('messageInput').value.trim();
+        if (!content) return;
+        const res = await fetch('/api/messages', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_id: productId, content })
+        });
+        const data = await res.json();
+        if (data.code === 200) {
+            document.getElementById('messageInput').value = '';
+            loadMessages();
+        } else {
+            alert(data.message);
+        }
+    });
+
+    async function init() {
+        await fetchUser();
+        await loadProduct();
+        await loadMessages();
+    }
+    init();
+</script>
+</body>
+</html>

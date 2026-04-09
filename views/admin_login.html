@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 · 校园二手</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #e2e6da;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .admin-card {
+            max-width: 460px;
+            width: 100%;
+            background: #fffef8;
+            border-radius: 36px;
+            padding: 38px 30px 44px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.12);
+            border: 1px solid #dde2cf;
+        }
+        .badge {
+            background: #ecf3e5;
+            display: inline-block;
+            padding: 5px 16px;
+            border-radius: 60px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #3b6136;
+            margin-bottom: 16px;
+        }
+        h2 { font-size: 28px; font-weight: 600; color: #2b4727; margin-bottom: 8px; }
+        .desc { color: #5b6e51; margin-bottom: 32px; font-size: 14px; }
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 60px;
+            border: 1px solid #d2ddc2;
+            background: white;
+            margin-bottom: 18px;
+            font-size: 15px;
+        }
+        button {
+            background: #44633e;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .links {
+            margin-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+        .links a { color: #577a46; text-decoration: none; border-bottom: 1px dotted #c2d7ae; }
+        .error-msg {
+            background: #ffefe3;
+            padding: 10px;
+            border-radius: 60px;
+            margin-bottom: 20px;
+            display: none;
+            text-align: center;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+<div class="admin-card">
+    <div class="badge">📌 后台管理系统</div>
+    <h2>管理员登录</h2>
+    <div class="desc">请使用管理员凭证进入管理面板</div>
+
+    <div id="errorMsg" class="error-msg"></div>
+
+    <input type="text" id="adminUser" placeholder="管理员账号" autocomplete="off">
+    <input type="password" id="adminPass" placeholder="密码">
+
+    <button id="adminLoginBtn">🔑 进入管理后台</button>
+
+    <div class="links">
+        <a href="/admin_register.html">📋 申请管理员（需注册码）</a>
+        <a href="/login">🏠 返回用户登录</a>
+    </div>
+</div>
+
+<script>
+    const loginBtn = document.getElementById('adminLoginBtn');
+    const errDiv = document.getElementById('errorMsg');
+
+    loginBtn.addEventListener('click', async () => {
+        const username = document.getElementById('adminUser').value.trim();
+        const password = document.getElementById('adminPass').value;
+
+        errDiv.style.display = 'none';
+        if (!username || !password) {
+            errDiv.innerText = '账号和密码都不能为空';
+            errDiv.style.display = 'block';
+            return;
+        }
+
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+            if (data.code === 200 && data.data.role === 'admin') {
+                localStorage.setItem('user', JSON.stringify(data.data));
+                window.location.href = '/admin';
+            } else {
+                errDiv.innerText = '管理员账号或密码错误';
+                errDiv.style.display = 'block';
+            }
+        } catch (err) {
+            errDiv.innerText = '登录失败，请检查网络';
+            errDiv.style.display = 'block';
+        }
+    });
+</script>
+</body>
+</html>

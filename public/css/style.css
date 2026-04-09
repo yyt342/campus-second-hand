@@ -1,0 +1,308 @@
+/* ========== 全局重置 ========== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: #f5f7f2;
+    color: #2d3e2b;
+}
+
+/* ========== 顶部导航栏 ========== */
+.top-bar {
+    background: white;
+    border-bottom: 1px solid #eef2e8;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.02);
+}
+
+.nav-container {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    height: 64px;
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    font-size: 28px;
+    background: #e8f0e2;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+}
+
+.logo-text {
+    font-size: 20px;
+    font-weight: 700;
+    color: #2d4a29;
+    letter-spacing: -0.3px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #4a6741;
+    font-weight: 500;
+    font-size: 15px;
+    transition: color 0.2s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: #5f8b4c;
+}
+
+.nav-links .publish-btn {
+    background: #5f8b4c;
+    color: white;
+    padding: 8px 20px;
+    border-radius: 40px;
+}
+
+.nav-links .publish-btn:hover {
+    background: #3f6832;
+    color: white;
+}
+
+.user-area {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.user-area .icon {
+    font-size: 20px;
+    cursor: pointer;
+    color: #6b7c5e;
+    transition: color 0.2s;
+}
+
+.user-area .icon:hover {
+    color: #5f8b4c;
+}
+
+.user-dropdown {
+    position: relative;
+    cursor: pointer;
+}
+
+.user-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #e3efda;
+    border: 2px solid #d4dec5;
+}
+
+.dropdown-menu {
+    position: absolute;
+    right: 0;
+    top: 48px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    min-width: 160px;
+    display: none;
+    z-index: 200;
+    border: 1px solid #eef2e8;
+}
+
+.user-dropdown:hover .dropdown-menu {
+    display: block;
+}
+
+.dropdown-menu a {
+    display: block;
+    padding: 12px 20px;
+    text-decoration: none;
+    color: #4a6741;
+    font-size: 14px;
+    border-bottom: 1px solid #f0f4ec;
+}
+
+.dropdown-menu a:last-child {
+    border-bottom: none;
+}
+
+.dropdown-menu a:hover {
+    background: #f5f9f0;
+    color: #5f8b4c;
+}
+
+/* ========== 分页 ========== */
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 48px 0 60px;
+}
+
+.pagination button {
+    background: white;
+    border: 1px solid #e2e6da;
+    padding: 8px 16px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.pagination button.active,
+.pagination button:hover {
+    background: #5f8b4c;
+    color: white;
+    border-color: #5f8b4c;
+}
+
+/* ========== 模态框 ========== */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 28px;
+    padding: 28px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 80vh;
+    overflow-y: auto;
+    font-size: 15px;
+    border: 1px solid #e2e6da;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.modal-content h3 {
+    font-size: 22px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    color: #2d4a29;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #3c5e34;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px 16px;
+    border: 1px solid #d4dec5;
+    border-radius: 40px;
+    font-size: 14px;
+    outline: none;
+    background: white;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #8bb56a;
+    box-shadow: 0 0 0 2px #d9e8ce;
+}
+
+.upload-btn {
+    background: #e3efda;
+    padding: 8px 20px;
+    border-radius: 40px;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-block;
+    color: #2d4a29;
+    transition: background 0.2s;
+}
+
+.upload-btn:hover {
+    background: #d0e2c4;
+}
+
+.image-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.image-preview img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid #ddd;
+}
+
+.btn-primary {
+    background: #5f8b4c;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 40px;
+    width: 100%;
+    cursor: pointer;
+    font-size: 15px;
+    margin-top: 8px;
+    transition: background 0.2s;
+}
+
+.btn-primary:hover {
+    background: #3f6832;
+}
+
+.btn-secondary {
+    background: #f0f2ef;
+    color: #3c5e34;
+    border: 1px solid #d4dec5;
+    padding: 10px;
+    border-radius: 40px;
+    width: 100%;
+    cursor: pointer;
+    font-size: 15px;
+    margin-top: 8px;
+    transition: background 0.2s;
+}
+
+.btn-secondary:hover {
+    background: #e4e8de;
+}

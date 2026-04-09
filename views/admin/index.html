@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 · 校园二手</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: system-ui, 'Segoe UI', sans-serif;
+            background: #f0f2ef;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            width: 260px;
+            background: #2d3e2b;
+            color: #e4f0df;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-header {
+            padding: 24px 20px;
+            font-size: 18px;
+            font-weight: 600;
+            border-bottom: 1px solid #4a6845;
+            background: #253d22;
+        }
+        .sidebar-menu {
+            flex: 1;
+            list-style: none;
+            padding: 20px 0;
+        }
+        .sidebar-menu li {
+            padding: 12px 24px;
+            margin: 4px 12px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+        .sidebar-menu li:hover {
+            background: #4a6845;
+        }
+        .sidebar-menu li.active {
+            background: #5f8b4c;
+            color: white;
+        }
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid #4a6845;
+            font-size: 13px;
+            text-align: center;
+        }
+        .sidebar-footer a {
+            color: #cfe3c6;
+            text-decoration: none;
+        }
+        
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px;
+        }
+        
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 18px 20px;
+            border: 1px solid #eef2e8;
+        }
+        .stat-card h4 {
+            font-size: 13px;
+            font-weight: 500;
+            color: #8aa07e;
+            margin-bottom: 6px;
+        }
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d4a29;
+        }
+        
+        /* 图表 */
+        .charts-row {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+        .chart-box {
+            flex: 1;
+            min-width: 280px;
+            background: white;
+            border-radius: 20px;
+            padding: 18px 20px;
+            border: 1px solid #eef2e8;
+        }
+        .chart-box h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d4a29;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #eef2e8;
+        }
+        .category-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .category-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .category-name {
+            width: 80px;
+            font-size: 14px;
+            color: #4a6741;
+        }
+        .category-bar {
+            flex: 1;
+            height: 8px;
+            background: #eef2e8;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .category-bar-fill {
+            height: 100%;
+            background: #5f8b4c;
+            border-radius: 10px;
+            width: 0%;
+        }
+        .category-count {
+            width: 40px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #2d4a29;
+            text-align: right;
+        }
+        .monthly-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .monthly-table th, .monthly-table td {
+            padding: 10px 6px;
+            text-align: left;
+            border-bottom: 1px solid #eef2e8;
+            font-size: 13px;
+        }
+        .monthly-table th {
+            color: #8aa07e;
+            font-weight: 500;
+        }
+        
+        /* 通用表格样式 */
+        .data-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid #eef2e8;
+        }
+        .page-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2d4a29;
+            margin-bottom: 20px;
+        }
+        .table-header {
+            display: flex;
+            justify-content: flex-start; /* 👈 就是这一行 */
+            margin-bottom: 20px;
+        }
+        .add-btn {
+            background: #5f8b4c;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .add-btn:hover {
+            background: #3f6832;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table th, .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eef2e8;
+        }
+        .data-table th {
+            background: #f8faf5;
+            color: #5a6b50;
+            font-weight: 600;
+        }
+        .btn-sm {
+            padding: 5px 12px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            margin-right: 6px;
+        }
+        .btn-edit {
+            background: #eef2e8;
+            color: #3c5e34;
+        }
+        .btn-delete {
+            background: #ffe5df;
+            color: #bc5a3c;
+        }
+        .cat-name-input {
+            padding: 6px 12px;
+            border: 1px solid #d4dec5;
+            border-radius: 30px;
+            width: 160px;
+        }
+        .sort-input {
+            width: 70px;
+            padding: 6px 8px;
+            border: 1px solid #d4dec5;
+            border-radius: 20px;
+            text-align: center;
+        }
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #8aa07e;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #8aa07e;
+        }
+        
+        /* 分类管理表单 */
+        .category-form {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            border: 1px solid #eef2e8;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-group label {
+            font-size: 12px;
+            color: #5a6b50;
+        }
+        .form-group input {
+            padding: 8px 14px;
+            border: 1px solid #d4dec5;
+            border-radius: 30px;
+            outline: none;
+            font-size: 13px;
+            width: 180px;
+        }
+        .category-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .category-table th, .category-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eef2e8;
+        }
+        .category-table th {
+            background: #f8faf5;
+            color: #5a6b50;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <div class="sidebar-header">📊 校园二手管理</div>
+    <ul class="sidebar-menu">
+        <li data-page="dashboard" class="active">📈 数据统计</li>
+        <li data-page="users">👥 用户管理</li>
+        <li data-page="products">📦 闲置管理</li>
+        <li data-page="orders">📋 订单管理</li>
+        <li data-page="categories">🏷️ 类别管理</li>
+    </ul>
+    <div class="sidebar-footer">
+        <a href="#" id="logoutBtn">🚪 退出登录</a>
+    </div>
+</div>
+<div class="main-content" id="mainContent">
+    <div class="loading">加载中...</div>
+</div>
+
+<script>
+    let currentPage = 'dashboard';
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    // ========== 1. 数据统计仪表盘 ==========
+    async function renderDashboard() {
+        const container = document.getElementById('mainContent');
+        container.innerHTML = '<div class="loading">加载中...</div>';
+        try {
+            const res = await fetch('/api/admin/stats');
+            const data = await res.json();
+            if (data.code !== 200) throw new Error('获取数据失败');
+            const stats = data.data;
+            
+            // 分类统计
+            let categories = stats.categoryStats || [];
+            let categoryHtml = '';
+            if (categories.length === 0) {
+                categoryHtml = '<div class="empty-state">暂无分类数据</div>';
+            } else {
+                const maxCount = Math.max(...categories.map(c => c.count || 0), 1);
+                for (let cat of categories) {
+                    const count = cat.count || 0;
+                    const percent = maxCount > 0 ? (count / maxCount) * 100 : 0;
+                    categoryHtml += `
+                        <div class="category-item">
+                            <span class="category-name">${escapeHtml(cat.name)}</span>
+                            <div class="category-bar"><div class="category-bar-fill" style="width: ${percent}%;"></div></div>
+                            <span class="category-count">${count}</span>
+                        </div>
+                    `;
+                }
+            }
+            
+            // 月度统计
+            const monthly = stats.monthly || [];
+            let monthlyHtml = '';
+            if (monthly.length === 0) {
+                monthlyHtml = '<tr><td colspan="3" class="empty-state">暂无订单数据</td><td></td><td></td></tr>';
+            } else {
+                for (let m of monthly) {
+                    monthlyHtml += `<tr><td>${m.month || '-'}</td><td>${m.count || 0}</td><td>¥${m.amount || 0}</td></tr>`;
+                }
+            }
+            
+            const html = `
+                <div class="stats-grid">
+                    <div class="stat-card"><h4>总交易订单</h4><div class="number">${stats.totalOrders || 0}</div></div>
+                    <div class="stat-card"><h4>总交易金额</h4><div class="number">¥${stats.totalAmount || 0}</div></div>
+                    <div class="stat-card"><h4>当月订单</h4><div class="number">${stats.monthOrders || 0}</div></div>
+                    <div class="stat-card"><h4>当月金额</h4><div class="number">¥${stats.monthAmount || 0}</div></div>
+                </div>
+                <div class="charts-row">
+                    <div class="chart-box">
+                        <h3>📊 商品分类统计</h3>
+                        <div class="category-stats">${categoryHtml}</div>
+                    </div>
+                    <div class="chart-box">
+                        <h3>📅 月度交易统计</h3>
+                        <table class="monthly-table">
+                            <thead><tr><th>月份</th><th>订单数</th><th>金额</th></tr></thead>
+                            <tbody>${monthlyHtml}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        } catch(err) {
+            console.error(err);
+            container.innerHTML = '<div class="loading">加载失败，请刷新页面</div>';
+        }
+    }
+    
+    // ========== 2. 用户管理 ==========
+    async function renderUsers() {
+        const container = document.getElementById('mainContent');
+        container.innerHTML = '<div class="loading">加载中...</div>';
+        try {
+            const res = await fetch('/api/admin/users');
+            const data = await res.json();
+            if (data.code !== 200) throw new Error();
+            let html = `<div class="page-title">👥 用户管理</div>
+                        <div class="data-card">
+                            <table class="data-table">
+                                <thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
+                                <tbody>`;
+            for (let u of data.data) {
+                const statusClass = u.status === 1 ? '#e3f2df' : '#ffe5df';
+                const statusColor = u.status === 1 ? '#2d6a2f' : '#bc5a3c';
+                html += `<tr>
+                    <td>${u.id}</td>
+                    <td>${escapeHtml(u.username)}</td>
+                    <td>${escapeHtml(u.nickname || '-')}</td>
+                    <td>${u.role === 'admin' ? '管理员' : '用户'}</td>
+                    <td><span style="padding:2px 10px; border-radius:30px; font-size:11px; background:${statusClass}; color:${statusColor};">${u.status === 1 ? '正常' : '禁用'}</span></td>
+                    <td><button class="btn-sm btn-edit" onclick="toggleUser(${u.id}, ${u.status === 1 ? 0 : 1})">${u.status === 1 ? '禁用' : '启用'}</button></td>
+                </tr>`;
+            }
+            html += `</tbody></table></div>`;
+            container.innerHTML = html;
+        } catch(err) {
+            container.innerHTML = '<div class="loading">加载失败</div>';
+        }
+    }
+    
+    // ========== 3. 商品管理 ==========
+    async function renderProducts() {
+        const container = document.getElementById('mainContent');
+        container.innerHTML = '<div class="loading">加载中...</div>';
+        try {
+            const res = await fetch('/api/admin/products');
+            const data = await res.json();
+            if (data.code !== 200) throw new Error();
+            let html = `<div class="page-title">📦 闲置管理</div>
+                        <div class="data-card">
+                            <table class="data-table">
+                                <thead><tr><th>ID</th><th>标题</th><th>价格</th><th>卖家</th><th>状态</th><th>操作</th></tr></thead>
+                                <tbody>`;
+            for (let p of data.data) {
+                html += `<tr>
+                    <td>${p.id}</td>
+                    <td>${escapeHtml(p.title)}</td>
+                    <td>¥${p.price}</td>
+                    <td>${escapeHtml(p.seller || '-')}</td>
+                    <td>${p.status === 1 ? '上架' : '下架'}</td>
+                    <td><button class="btn-sm btn-delete" onclick="deleteProduct(${p.id})">删除</button></td>
+                </tr>`;
+            }
+            html += `</tbody></table></div>`;
+            container.innerHTML = html;
+        } catch(err) {
+            container.innerHTML = '<div class="loading">加载失败</div>';
+        }
+    }
+    
+    // ========== 4. 订单管理 ==========
+    async function renderOrders() {
+        const container = document.getElementById('mainContent');
+        container.innerHTML = '<div class="loading">加载中...</div>';
+        try {
+            const res = await fetch('/api/admin/orders');
+            const data = await res.json();
+            if (data.code !== 200) throw new Error();
+            let html = `<div class="page-title">📋 订单管理</div>
+                        <div class="data-card">
+                            <table class="data-table">
+                                <thead><tr><th>订单号</th><th>商品</th><th>金额</th><th>买家</th><th>卖家</th><th>状态</th></tr></thead>
+                                <tbody>`;
+            for (let o of data.data) {
+                html += `<tr>
+                    <td style="font-size:12px;">${o.order_no}</td>
+                    <td>${escapeHtml(o.product_name)}</td>
+                    <td>¥${o.amount}</td>
+                    <td>${escapeHtml(o.buyer_name || '-')}</td>
+                    <td>${escapeHtml(o.seller_name || '-')}</td>
+                    <td>${o.status}</td>
+                </tr>`;
+            }
+            html += `</tbody></table></div>`;
+            container.innerHTML = html;
+        } catch(err) {
+            container.innerHTML = '<div class="loading">加载失败</div>';
+        }
+    }
+    
+    // ========== 5. 类别管理 ==========
+    async function renderCategories() {
+        const container = document.getElementById('mainContent');
+        container.innerHTML = '<div class="loading">加载中...</div>';
+        try {
+            const res = await fetch('/api/admin/categories');
+            const data = await res.json();
+            if (data.code !== 200) throw new Error();
+            
+            let tableHtml = '';
+            for (let c of data.data) {
+                tableHtml += `
+                    <tr>
+                        <td>${c.id}</td>
+                        <td><input type="text" id="cat_name_${c.id}" value="${escapeHtml(c.name)}" class="cat-name-input"></td>
+                        <td><input type="number" id="cat_sort_${c.id}" value="${c.sort_order}" class="sort-input"></td>
+                        <td>
+                            <button class="btn-sm btn-edit" onclick="updateCategory(${c.id})">保存</button>
+                            <button class="btn-sm btn-delete" onclick="deleteCategory(${c.id})">删除</button>
+                        </td>
+                    </tr>
+                `;
+            }
+            
+            const html = `
+                <div class="page-title">🏷️ 类别管理</div>
+                <div class="data-card">
+                 <div class="table-header">
+                   <button class="add-btn" onclick="showAddCategoryModal()">+ 新增分类</button>
+                   <div></div>
+                </div>
+                    <table class="data-table">
+                        <thead><tr><th>ID</th><th>分类名称</th><th>排序</th><th>操作</th></tr></thead>
+                        <tbody id="categoryTableBody">
+                            ${tableHtml || '<tr><td colspan="4" class="empty-state">暂无分类，点击上方按钮添加</td><td></td><td></td></tr>'}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            container.innerHTML = html;
+        } catch(err) {
+            console.error(err);
+            container.innerHTML = '<div class="loading">加载失败，请检查网络</div>';
+        }
+    }
+    
+    // 新增分类弹窗
+    function showAddCategoryModal() {
+        const modalHtml = `
+            <div id="categoryModal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; z-index:1000;">
+                <div style="background:white; border-radius:24px; padding:24px; width:90%; max-width:400px;">
+                    <h3 style="margin-bottom:20px;">新增分类</h3>
+                    <div style="margin-bottom:16px;">
+                        <label style="display:block; margin-bottom:6px;">分类名称</label>
+                        <input type="text" id="newCatName" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:30px;">
+                    </div>
+                    <div style="margin-bottom:20px;">
+                        <label style="display:block; margin-bottom:6px;">排序</label>
+                        <input type="number" id="newCatSort" value="0" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:30px;">
+                    </div>
+                    <div style="display:flex; gap:12px;">
+                        <button onclick="saveNewCategory()" style="flex:1; background:#5f8b4c; color:white; border:none; padding:10px; border-radius:40px; cursor:pointer;">保存</button>
+                        <button onclick="closeCategoryModal()" style="flex:1; background:#f0f2ef; border:1px solid #ddd; padding:10px; border-radius:40px; cursor:pointer;">取消</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+    }
+    
+    function closeCategoryModal() {
+        const modal = document.getElementById('categoryModal');
+        if (modal) modal.remove();
+    }
+    
+    async function saveNewCategory() {
+        const name = document.getElementById('newCatName').value.trim();
+        const sort_order = document.getElementById('newCatSort').value;
+        if (!name) {
+            alert('请填写分类名称');
+            return;
+        }
+        try {
+            const res = await fetch('/api/admin/categories', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, sort_order })
+            });
+            const data = await res.json();
+            if (data.code === 200) {
+                alert('添加成功');
+                closeCategoryModal();
+                renderCategories();
+            } else {
+                alert(data.message);
+            }
+        } catch(err) {
+            alert('添加失败');
+        }
+    }
+    
+    window.updateCategory = async (id) => {
+        const name = document.getElementById(`cat_name_${id}`).value.trim();
+        const sort_order = document.getElementById(`cat_sort_${id}`).value;
+        if (!name) {
+            alert('分类名称不能为空');
+            return;
+        }
+        try {
+            const res = await fetch(`/api/admin/categories/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, sort_order })
+            });
+            const data = await res.json();
+            if (data.code === 200) {
+                alert('更新成功');
+                renderCategories();
+            } else {
+                alert(data.message);
+            }
+        } catch(err) {
+            alert('更新失败');
+        }
+    };
+    
+    window.deleteCategory = async (id) => {
+        if (!confirm('确定删除这个分类吗？')) return;
+        try {
+            const res = await fetch(`/api/admin/categories/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.code === 200) {
+                alert('删除成功');
+                renderCategories();
+            } else {
+                alert(data.message);
+            }
+        } catch(err) {
+            alert('删除失败');
+        }
+    };
+    
+    // ========== 全局操作函数 ==========
+    window.toggleUser = async (id, status) => {
+        await fetch(`/api/admin/users/${id}/status`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status })
+        });
+        renderUsers();
+    };
+    
+    window.deleteProduct = async (id) => {
+        if (confirm('确定删除该商品吗？')) {
+            await fetch(`/api/admin/products/${id}`, { method: 'DELETE' });
+            renderProducts();
+        }
+    };
+    
+    // ========== 路由配置 ==========
+    const routes = {
+        dashboard: renderDashboard,
+        users: renderUsers,
+        products: renderProducts,
+        orders: renderOrders,
+        categories: renderCategories
+    };
+    
+    // 菜单点击切换
+    document.querySelectorAll('.sidebar-menu li').forEach(li => {
+        li.addEventListener('click', () => {
+            const page = li.dataset.page;
+            document.querySelectorAll('.sidebar-menu li').forEach(l => l.classList.remove('active'));
+            li.classList.add('active');
+            if (routes[page]) routes[page]();
+        });
+    });
+    
+    // 退出登录
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+        e.preventDefault();
+        await fetch('/api/auth/logout', { method: 'POST' });
+        window.location.href = '/admin_login.html';
+    });
+    
+    // 检查管理员登录状态
+    fetch('/api/auth/me').then(r => r.json()).then(data => {
+        if (data.code !== 200 || data.data.role !== 'admin') {
+            window.location.href = '/admin_login.html';
+        } else {
+            renderDashboard();
+        }
+    }).catch(() => {
+        window.location.href = '/admin_login.html';
+    });
+</script>
+</body>
+</html>
